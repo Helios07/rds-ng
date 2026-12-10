@@ -25,12 +25,14 @@ spec:
     template:
         metadata:
             labels: {{- include "rds.selectorLabels" (list $top $componentName) | nindent 16 }}
+                rds.connector: "true"
         spec:
             containers:
                 -   name: {{ include "rds.fullname" $top }}-{{ $componentName }}
                     {{- include "rds.image" (list $top (printf "rds-ng-%s" $componentName)) | nindent 20 }}
                     ports:
                         -   containerPort: 6969
+                            name: metrics
                     envFrom:
                         -   secretRef:
                                 name: {{ include "rds.fullname" $top }}-network-api-secret
