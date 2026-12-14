@@ -187,6 +187,13 @@ class BackendComponent:
         pass
 
     @property
+    def network_client(self) -> typing.Any:
+        """
+        The socket.io client instance (``None`` if this component has no client).
+        """
+        return self._core.message_bus.network.client
+
+    @property
     def data(self) -> BackendComponentData:
         """
         A data helper object that stores useful component data and information.

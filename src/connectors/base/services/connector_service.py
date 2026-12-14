@@ -74,6 +74,9 @@ def create_connector_service(comp: BackendComponent) -> Service:
                     metadata_profiles=con_info.metadata_profiles,
                 ).emit(ctx.remote_channel)
 
+                from ..metrics import ConnectorMetrics
+                ConnectorMetrics.record_announce(con_info.connector_id, con_info.name, msg.timestamp)
+
                 svc.state.last_announce = msg.timestamp
 
     return svc

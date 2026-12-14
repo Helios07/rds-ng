@@ -71,7 +71,28 @@ class ConnectorComponent(BackendComponent):
         create_projects_service(self)
         create_project_jobs_service(self)
 
+        from ..metrics import ConnectorMetrics
+        ConnectorMetrics.initialize(self.connector_info.connector_id, self.connector_info.name)
+
         super().run()
+
+    def _add_custom_routes(self) -> None:
+        from ..metrics import ConnectorMetrics
+        from common.py.endpoints import Endpoint
+
+        def _handler(*args, **kwargs) -> typing.Any:
+            import flask
+            comp = ConnectorComponent.instance()
+            info = comp.connector_info
+            client = comp.network_client
+            if client is not None:
+                ConnectorMetrics.set_connected(info.connector_id, info.name, client.is_connected)
+            return flask.Response(
+                ConnectorMetrics.render(),
+                mimetype="text/plain; version=0.0.4; charset=utf-8",
+            )
+
+        self.add_route_endpoint(Endpoint(name="metrics", path="/metrics", handler=_handler))
 
     def _add_connector_settings(self) -> None:
         from ..settings import get_connector_settings
